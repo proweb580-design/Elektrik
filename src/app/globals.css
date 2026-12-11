@@ -1,0 +1,199 @@
+@import "tailwindcss";
+
+@theme {
+  --color-white: #ffffff;
+  --color-surface: #ecf3fb;
+  --color-navy: #102f57;
+  --color-primary: #1769aa;
+  --color-primary-dark: #125a93;
+  --color-sky: #54a9e8;
+  --color-ink: #172b43;
+  --color-muted: #4b5b70;
+  --color-line: #dfe7f1;
+
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-soft: 0 1px 2px rgb(16 47 87 / 0.04), 0 8px 24px -8px rgb(16 47 87 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(16 47 87 / 0.05), 0 24px 48px -16px rgb(16 47 87 / 0.22);
+
+  --radius-card: 1.25rem;
+
+  /* Strong ease-out for every `transition` utility: instant response, soft landing. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  /* On-screen movement (image wipes): slow start and end. */
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --default-transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    scroll-behavior: smooth;
+    /* Anchors and keyboard focus stop below the sticky header. */
+    scroll-padding-top: 6rem;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: rgb(23 105 170 / 0.12);
+  }
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  label,
+  summary {
+    touch-action: manipulation;
+  }
+  body {
+    @apply bg-white font-sans text-ink antialiased;
+    overflow-x: clip;
+  }
+  ::selection {
+    @apply bg-sky/30;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-sky;
+  }
+}
+
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+  .section {
+    @apply py-12 sm:py-16 lg:py-20;
+  }
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-xs font-bold tracking-[0.16em] text-primary uppercase;
+  }
+  .h2 {
+    @apply text-3xl leading-tight font-extrabold tracking-tight text-balance text-navy sm:text-4xl lg:text-[2.75rem];
+  }
+  .lead {
+    @apply text-base leading-relaxed text-pretty text-muted sm:text-lg;
+  }
+  .card {
+    @apply rounded-[var(--radius-card)] border border-line bg-white shadow-soft;
+  }
+  .btn-primary,
+  .btn-outline,
+  .btn-light {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-6 text-sm font-bold whitespace-nowrap transition active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply bg-primary text-white shadow-[0_8px_20px_-6px_rgb(23_105_170/0.55)] hover:bg-primary-dark;
+  }
+  .btn-outline {
+    @apply border border-line bg-white text-navy hover:border-primary hover:text-primary;
+  }
+  .btn-light {
+    @apply bg-white text-navy hover:bg-surface;
+  }
+  .prose-body p {
+    @apply mb-4 leading-relaxed text-muted;
+  }
+  .prose-body h2 {
+    @apply mt-10 mb-4 text-xl font-extrabold text-navy sm:text-2xl;
+  }
+  .prose-body ul {
+    @apply mb-4 list-disc space-y-2 pl-5 text-muted;
+  }
+  .field {
+    @apply block w-full min-h-12 rounded-xl border border-line bg-white px-4 py-3 text-base text-ink transition placeholder:text-muted/60 focus:border-primary focus:ring-4 focus:ring-primary/10 focus:outline-none aria-[invalid=true]:border-red-400;
+  }
+  /* An unpicked select reads as a placeholder, like the text inputs next to it. */
+  select.field:has(option[value=""]:checked) {
+    @apply text-muted/60;
+  }
+  select.field option {
+    @apply text-ink;
+  }
+  /* Soft sky/primary light on navy sections. */
+  .bg-glow {
+    opacity: 0.4;
+    background-image:
+      radial-gradient(circle at 15% 20%, rgb(84 169 232 / 0.35), transparent 45%),
+      radial-gradient(circle at 85% 80%, rgb(23 105 170 / 0.5), transparent 50%);
+  }
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, rgb(23 105 170 / 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(23 105 170 / 0.06) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+  /* Scroll reveal (Reveal.tsx): hide instantly, show with a soft ease-out. */
+  [data-reveal] {
+    transition:
+      opacity 500ms var(--ease-out),
+      transform 500ms var(--ease-out);
+  }
+  [data-reveal="hidden"] {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: none;
+  }
+  /* Photos inside a reveal wipe up from the bottom with the wrapper's stagger delay.
+     inset(0), not none: clip-path only interpolates between two shapes of the same kind. */
+  [data-reveal] [data-reveal-clip] {
+    clip-path: inset(0);
+    transition: clip-path 900ms var(--ease-in-out) var(--reveal-delay, 0s);
+  }
+  [data-reveal="hidden"] [data-reveal-clip] {
+    clip-path: inset(100% 0 0 0);
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  /* Keep the fade, drop the movement. */
+  [data-reveal="hidden"] {
+    transform: none;
+  }
+  [data-reveal="hidden"] [data-reveal-clip] {
+    clip-path: inset(0);
+  }
+}
+
+/* One-time entrance for the hero cards (no endless loops: they distract and break WCAG 2.2.2). */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* Phones: anchors and focus stop above the sticky call bar, not under it. */
+@media (width < 48rem) {
+  html {
+    scroll-padding-bottom: 6rem;
+  }
+}
+
+/* First-screen entrance (one time, ease-out): text rises in, the hero photo settles from a slight zoom. */
+/* In the components layer so [animation-delay:…] utilities can stagger it. */
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    .rise {
+      animation: rise 0.6s var(--ease-out) both;
+    }
+    .settle {
+      animation: settle 1.6s var(--ease-out) both;
+    }
+    /* Phone call bar slides in once the hero text has landed. */
+    .slide-up {
+      animation: slide-up 0.5s var(--ease-out) 0.3s both;
+    }
+  }
+}
+@keyframes slide-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes settle {
+  from {
+    transform: scale(1.06);
+  }
+}
